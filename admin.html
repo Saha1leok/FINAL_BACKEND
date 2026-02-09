@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - DelivAI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2A;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --bg: #0A0E27;
+            --bg-light: #141B3D;
+            --bg-card: #1A2351;
+            --text: #FFFFFF;
+            --text-dim: #B8C5D6;
+            --success: #06D6A0;
+            --danger: #EF476F;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-light);
+            border-right: 1px solid var(--border);
+            padding: 2rem 0;
+        }
+        
+        .logo {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-card);
+        }
+        
+        .nav-item.active {
+            background: var(--bg-card);
+            border-left-color: var(--primary);
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 2rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+        
+        /* Table */
+        .data-table {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+        }
+        
+        th {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        
+        tr {
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:last-child {
+            border-bottom: none;
+        }
+        
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: rgba(247, 184, 1, 0.2);
+            color: var(--accent);
+        }
+        
+        .status-approved {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--success);
+        }
+        
+        .status-rejected {
+            background: rgba(239, 71, 111, 0.2);
+            color: var(--danger);
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-light);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg);
+        }
+        
+        .login-box {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 450px;
+        }
+        
+        .login-box h1 {
+            font-family: 'Unbounded', sans-serif;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <h1>🔐 Admin Login</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-control" id="loginEmail" value="admin@delivai.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" class="form-control" id="loginPassword" value="admin123" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+            <p id="loginError" style="color: var(--danger); margin-top: 1rem; display: none;"></p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo">DelivAI Admin</div>
+            <nav>
+                <div class="nav-item active" data-section="orders">📦 Заказы</div>
+                <div class="nav-item" data-section="restaurants">🍽️ Рестораны</div>
+                <div class="nav-item" data-section="groceries">🛒 Продукты</div>
+                <div class="nav-item" data-section="pharmacy">💊 Аптеки</div>
+                <div class="nav-item" data-section="users">👥 Пользователи</div>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <div class="header">
+                <h1 id="sectionTitle">Заказы</h1>
+                <div class="user-info">
+                    <span id="adminName">Admin</span>
+                    <button class="btn btn-danger btn-sm" onclick="logout()">Выйти</button>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Всего заказов</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Ожидают</div>
+                    <div class="stat-value" id="pendingOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Одобрено</div>
+                    <div class="stat-value" id="approvedOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Пользователей</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                </div>
+            </div>
+            
+            <!-- Orders Section -->
+            <div id="ordersSection" class="section active">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Все заказы</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Пользователь</th>
+                                <th>Тип</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Дата</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Restaurants Section -->
+            <div id="restaurantsSection" class="section">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Рестораны</h3>
+                        <button class="btn btn-primary" onclick="openAddRestaurant()">+ Добавить ресторан</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Категория</th>
+                                <th>Рейтинг</th>
+                                <th>Время доставки</th>
+                                <th>Мин. заказ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="restaurantsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Groceries Section -->
+            <div id="groceriesSection" class="section">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Продуктовые магазины</h3>
+                        <button class="btn btn-primary" onclick="openAddGrocery()">+ Добавить товар</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Магазин</th>
+                                <th>Категория</th>
+                                <th>Товаров</th>
+                            </tr>
+                        </thead>
+                        <tbody id="groceriesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pharmacy Section -->
+            <div id="pharmacySection" class="section">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Аптеки</h3>
+                        <button class="btn btn-primary" onclick="openAddMedicine()">+ Добавить лекарство</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Аптека</th>
+                                <th>Режим работы</th>
+                                <th>Лекарств</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pharmacyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Users Section -->
+            <div id="usersSection" class="section">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Пользователи</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Роль</th>
+                                <th>Дата регистрации</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add Restaurant Modal -->
+    <div id="addRestaurantModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить ресторан</h3>
+                <button class="close-modal" onclick="closeModal('addRestaurantModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="addRestaurantForm">
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <input type="text" class="form-control" name="category" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Рейтинг</label>
+                        <input type="number" class="form-control" name="rating" step="0.1" min="0" max="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Время доставки</label>
+                        <input type="text" class="form-control" name="deliveryTime" placeholder="30-40 мин" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Минимальный заказ</label>
+                        <input type="number" class="form-control" name="minOrder" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Medicine Modal -->
+    <div id="addMedicineModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить лекарство</h3>
+                <button class="close-modal" onclick="closeModal('addMedicineModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMedicineForm">
+                    <div class="form-group">
+                        <label>Аптека</label>
+                        <select class="form-control" name="pharmacyId" required>
+                            <option value="7">Здоровье+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена</label>
+                        <input type="number" class="form-control" name="price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Рецепт требуется?</label>
+                        <select class="form-control" name="prescription">
+                            <option value="false">Нет</option>
+                            <option value="true">Да</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Симптомы (через запятую)</label>
+                        <input type="text" class="form-control" name="symptoms" placeholder="головная боль, температура">
+                    </div>
+                    <div class="form-group">
+                        <label>Иконка</label>
+                        <input type="text" class="form-control" name="image" value="💊">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let authToken = localStorage.getItem('adminToken');
+        
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'grid';
+                    document.getElementById('adminName').textContent = data.user.name;
+                    
+                    // Show admin sections only for admin users
+                    if (data.user.role !== 'admin') {
+                        document.querySelectorAll('.nav-item').forEach(item => {
+                            const section = item.dataset.section;
+                            if (section === 'users' || section === 'approve') {
+                                item.style.display = 'none';
+                            }
+                        });
+                    }
+                    
+                    loadDashboard();
+                } else {
+                    throw new Error(data.error || 'Ошибка входа');
+                }
+            } catch (error) {
+                document.getElementById('loginError').textContent = error.message;
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('adminToken');
+            location.reload();
+        }
+        
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                const section = item.dataset.section;
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(section + 'Section').classList.add('active');
+                
+                const titles = {
+                    orders: 'Заказы',
+                    restaurants: 'Рестораны',
+                    groceries: 'Продукты',
+                    pharmacy: 'Аптеки',
+                    users: 'Пользователи'
+                };
+                document.getElementById('sectionTitle').textContent = titles[section];
+            });
+        });
+        
+        // Load Dashboard
+        async function loadDashboard() {
+            await Promise.all([
+                loadOrders(),
+                loadRestaurants(),
+                loadGroceries(),
+                loadPharmacy(),
+                loadUsers(),
+                loadStats()
+            ]);
+        }
+        
+        // Load Orders
+        async function loadOrders() {
+            const response = await fetch(`${API_URL}/admin/orders`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const orders = await response.json();
+            
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>#${order.id}</td>
+                    <td>User ${order.userId}</td>
+                    <td>${order.type || 'N/A'}</td>
+                    <td>${order.totalAmount}₸</td>
+                    <td><span class="status-badge status-${order.status}">${getStatusText(order.status)}</span></td>
+                    <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <div class="action-btns">
+                            ${order.status === 'pending' ? `
+                                <button class="btn btn-success btn-sm" onclick="approveOrder(${order.id})">✓</button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectOrder(${order.id})">✕</button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getStatusText(status) {
+            const statuses = {
+                pending: 'Ожидает',
+                approved: 'Одобрен',
+                rejected: 'Отклонён'
+            };
+            return statuses[status] || status;
+        }
+        
+        async function approveOrder(id) {
+            await fetch(`${API_URL}/admin/orders/${id}/approve`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            loadOrders();
+            loadStats();
+        }
+        
+        async function rejectOrder(id) {
+            await fetch(`${API_URL}/admin/orders/${id}/reject`, {
+                method: 'PATCH',
+                headers: { 
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reason: 'Отклонено администратором' })
+            });
+            loadOrders();
+            loadStats();
+        }
+        
+        // Load Restaurants
+        async function loadRestaurants() {
+            const response = await fetch(`${API_URL}/restaurants`);
+            const restaurants = await response.json();
+            
+            const tbody = document.getElementById('restaurantsTable');
+            tbody.innerHTML = restaurants.map(r => `
+                <tr>
+                    <td>#${r.id}</td>
+                    <td>${r.name}</td>
+                    <td>${r.category}</td>
+                    <td>⭐ ${r.rating}</td>
+                    <td>${r.deliveryTime}</td>
+                    <td>${r.minOrder}₸</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Load Groceries
+        async function loadGroceries() {
+            const response = await fetch(`${API_URL}/groceries`);
+            const groceries = await response.json();
+            
+            const tbody = document.getElementById('groceriesTable');
+            tbody.innerHTML = groceries.map(g => `
+                <tr>
+                    <td>${g.store}</td>
+                    <td>${g.category}</td>
+                    <td>${g.items.length} товаров</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Load Pharmacy
+        async function loadPharmacy() {
+            const response = await fetch(`${API_URL}/pharmacy`);
+            const pharmacies = await response.json();
+            
+            const tbody = document.getElementById('pharmacyTable');
+            tbody.innerHTML = pharmacies.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.openHours}</td>
+                    <td>${p.medicines.length} лекарств</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Load Users
+        async function loadUsers() {
+            const response = await fetch(`${API_URL}/admin/users`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const users = await response.json();
+            
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>#${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.role === 'admin' ? '👑 Admin' : '👤 User'}</td>
+                    <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Load Stats
+        async function loadStats() {
+            const ordersResponse = await fetch(`${API_URL}/admin/orders`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const orders = await ordersResponse.json();
+            
+            const usersResponse = await fetch(`${API_URL}/admin/users`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const users = await usersResponse.json();
+            
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('pendingOrders').textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('approvedOrders').textContent = orders.filter(o => o.status === 'approved').length;
+            document.getElementById('totalUsers').textContent = users.length;
+        }
+        
+        // Modals
+        function openAddRestaurant() {
+            document.getElementById('addRestaurantModal').classList.add('active');
+        }
+        
+        function openAddMedicine() {
+            document.getElementById('addMedicineModal').classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        // Add Restaurant
+        document.getElementById('addRestaurantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.rating = parseFloat(data.rating);
+            data.minOrder = parseInt(data.minOrder);
+            
+            await fetch(`${API_URL}/admin/restaurants`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            closeModal('addRestaurantModal');
+            e.target.reset();
+            loadRestaurants();
+        });
+        
+        // Add Medicine
+        document.getElementById('addMedicineForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            const pharmacyId = data.pharmacyId;
+            delete data.pharmacyId;
+            
+            data.price = parseFloat(data.price);
+            data.prescription = data.prescription === 'true';
+            data.symptoms = data.symptoms.split(',').map(s => s.trim());
+            data.contraindications = [];
+            
+            await fetch(`${API_URL}/admin/pharmacy/${pharmacyId}/medicines`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            closeModal('addMedicineModal');
+            e.target.reset();
+            loadPharmacy();
+        });
+        
+        // Check auth on load
+        if (!authToken) {
+            // No token - redirect to login
+            window.location.href = 'login.html';
+        } else if (authToken) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            loadDashboard();
+        }
+    </script>
+</body>
+</html>

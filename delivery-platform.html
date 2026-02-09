@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DelivAI - Умная доставка</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2A;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --bg: #0A0E27;
+            --bg-light: #141B3D;
+            --bg-card: #1A2351;
+            --text: #FFFFFF;
+            --text-dim: #B8C5D6;
+            --success: #06D6A0;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+            background: 
+                radial-gradient(circle at 20% 50%, var(--primary) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--secondary) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, var(--accent) 0%, transparent 50%);
+            filter: blur(80px);
+            animation: morph 20s ease-in-out infinite;
+        }
+        
+        @keyframes morph {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            33% { transform: scale(1.1) rotate(5deg); }
+            66% { transform: scale(0.9) rotate(-5deg); }
+        }
+        
+        header {
+            position: relative;
+            z-index: 100;
+            background: rgba(26, 35, 81, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            color: var(--text);
+        }
+        
+        .cart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .cart-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .cart-count {
+            background: white;
+            color: var(--primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        
+        .hero {
+            position: relative;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            animation: slideDown 0.8s ease-out 0.2s backwards;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .ai-assistant-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(255, 107, 53, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .ai-assistant-trigger:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(255, 107, 53, 0.6);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 32px rgba(255, 107, 53, 0.4); }
+            50% { box-shadow: 0 8px 32px rgba(255, 107, 53, 0.8); }
+        }
+        
+        .category-tabs {
+            display: flex;
+            gap: 1rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: slideDown 0.8s ease-out 0.4s backwards;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .category-tab {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            user-select: none;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .category-tab:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .category-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .search-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            position: relative;
+            animation: slideDown 0.8s ease-out 0.6s backwards;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 1.2rem 3rem 1.2rem 1.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(255, 107, 53, 0.2);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, var(--bg-light), var(--bg-card));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+        
+        .product-content {
+            padding: 1.5rem;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-description {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .add-to-cart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-light);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            animation: scaleIn 0.3s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .close-modal:hover {
+            background: var(--bg-card);
+        }
+        
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        
+        /* Cart */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .cart-item-price {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        
+        .cart-item-remove {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .cart-total {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        
+        /* AI Chat */
+        .ai-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .message {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            max-width: 80%;
+            animation: messageSlide 0.3s ease-out;
+        }
+        
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .message.user {
+            background: var(--primary);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        
+        .message.ai {
+            background: var(--bg-card);
+            align-self: flex-start;
+            border: 1px solid var(--border);
+        }
+        
+        .ai-input-container {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .ai-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+        
+        .ai-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .ai-send {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .ai-send:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Auth Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-dim);
+        }
+        
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1.1rem; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+            nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">DelivAI</div>
+                <nav id="mainNav">
+                    <span class="nav-link" id="loginLink">Войти</span>
+                    <span class="nav-link" id="registerLink">Регистрация</span>
+                    <span class="nav-link" id="logoutLink" style="display: none;">Выйти</span>
+                </nav>
+                <button class="cart-btn" id="cartBtn">
+                    🛒 Корзина
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <section class="hero">
+        <div class="container">
+            <h1>Доставка с умным ассистентом</h1>
+            <p>Рестораны, продукты, аптеки — всё в одном месте с помощью AI</p>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Найти что угодно..." id="searchInput">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+    </section>
+    
+    <main class="container">
+        <div class="category-tabs">
+            <button class="category-tab active" data-category="restaurants">🍽️ Рестораны</button>
+            <button class="category-tab" data-category="groceries">🛒 Продукты</button>
+            <button class="category-tab" data-category="pharmacy">💊 Аптеки</button>
+        </div>
+        
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+    
+    <button class="ai-assistant-trigger" id="aiTrigger">🤖</button>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>🔐 Вход</h2>
+                <button class="close-modal" onclick="closeModal('loginModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+                </form>
+                <div class="auth-switch">
+                    Нет аккаунта? <a onclick="switchToRegister()">Зарегистрироваться</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>📝 Регистрация</h2>
+                <button class="close-modal" onclick="closeModal('registerModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" class="form-control" name="phone" placeholder="+7 999 123 45 67">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
+                </form>
+                <div class="auth-switch">
+                    Есть аккаунт? <a onclick="switchToLogin()">Войти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Корзина</h2>
+                <button class="close-modal" onclick="closeModal('cartModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="cartItems"></div>
+                <div class="cart-total">
+                    <div class="cart-total-row">
+                        <span>Итого:</span>
+                        <span id="cartTotalPrice">0₽</span>
+                    </div>
+                    <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Modal -->
+    <div class="modal" id="aiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🤖 AI Ассистент</h2>
+                <button class="close-modal" onclick="closeModal('aiModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-chat" id="aiChat">
+                    <div class="message ai">
+                        Привет! Я ваш AI-помощник. Могу помочь вам:
+                        <br><br>
+                        🏥 <strong>Аптеки:</strong> Подобрать лекарства по симптомам или рецепту
+                        <br>
+                        🥗 <strong>Продукты:</strong> Составить список или найти рецепт
+                        <br>
+                        🍕 <strong>Рестораны:</strong> Подобрать меню с учётом аллергий и предпочтений
+                        <br><br>
+                        Чем могу помочь?
+                    </div>
+                </div>
+            </div>
+            <div class="ai-input-container">
+                <input type="text" class="ai-input" id="aiInput" placeholder="Напишите ваш запрос...">
+                <button class="ai-send" id="aiSend">Отправить</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = null;
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentCategory = 'restaurants';
+        
+        // Auth state
+        function updateAuthUI() {
+            if (authToken) {
+                document.getElementById('loginLink').style.display = 'none';
+                document.getElementById('registerLink').style.display = 'none';
+                document.getElementById('logoutLink').style.display = 'inline';
+            } else {
+                document.getElementById('loginLink').style.display = 'inline';
+                document.getElementById('registerLink').style.display = 'inline';
+                document.getElementById('logoutLink').style.display = 'none';
+            }
+        }
+        
+        // Login
+        document.getElementById('loginLink').addEventListener('click', () => {
+            openModal('loginModal');
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    authToken = result.token;
+                    currentUser = result.user;
+                    localStorage.setItem('authToken', authToken);
+                    closeModal('loginModal');
+                    updateAuthUI();
+                    showNotification('Вы успешно вошли!', 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+        
+        // Register
+        document.getElementById('registerLink').addEventListener('click', () => {
+            openModal('registerModal');
+        });
+        
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    authToken = result.token;
+                    currentUser = result.user;
+                    localStorage.setItem('authToken', authToken);
+                    closeModal('registerModal');
+                    updateAuthUI();
+                    showNotification('Регистрация успешна!', 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+        
+        // Logout
+        document.getElementById('logoutLink').addEventListener('click', () => {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            updateAuthUI();
+            showNotification('Вы вышли из аккаунта', 'success');
+        });
+        
+        function switchToRegister() {
+            closeModal('loginModal');
+            openModal('registerModal');
+        }
+        
+        function switchToLogin() {
+            closeModal('registerModal');
+            openModal('loginModal');
+        }
+        
+        // Products
+        const data = {
+            restaurants: [
+                { id: 1, name: 'Итальянская пиццерия', description: 'Настоящая неаполитанская пицца', price: 890, image: '🍕', category: 'restaurants' },
+                { id: 2, name: 'Суши Мастер', description: 'Свежие роллы и сашими', price: 1200, image: '🍣', category: 'restaurants' },
+                { id: 3, name: 'Бургер Кинг', description: 'Сочные бургеры и картофель фри', price: 650, image: '🍔', category: 'restaurants' },
+                { id: 4, name: 'Вегетарианский рай', description: 'Здоровое питание без мяса', price: 750, image: '🥗', category: 'restaurants' },
+            ],
+            groceries: [
+                { id: 5, name: 'Свежие фрукты', description: 'Яблоки, бананы, апельсины', price: 350, image: '🍎', category: 'groceries' },
+                { id: 6, name: 'Молочные продукты', description: 'Молоко, сыр, йогурт', price: 280, image: '🥛', category: 'groceries' },
+                { id: 7, name: 'Хлеб и выпечка', description: 'Свежая выпечка каждый день', price: 120, image: '🍞', category: 'groceries' },
+                { id: 8, name: 'Мясо и рыба', description: 'Охлаждённые продукты премиум', price: 980, image: '🥩', category: 'groceries' },
+            ],
+            pharmacy: [
+                { id: 9, name: 'Обезболивающие', description: 'От головной и мышечной боли', price: 250, image: '💊', category: 'pharmacy' },
+                { id: 10, name: 'Витамины', description: 'Комплекс витаминов и минералов', price: 450, image: '🧪', category: 'pharmacy' },
+                { id: 11, name: 'Антисептики', description: 'Для обработки ран и порезов', price: 180, image: '🩹', category: 'pharmacy' },
+                { id: 12, name: 'От простуды', description: 'Средства от ОРВИ и гриппа', price: 320, image: '🌡️', category: 'pharmacy' },
+            ]
+        };
+        
+        function renderProducts(category) {
+            const grid = document.getElementById('productsGrid');
+            const products = data[category];
+            
+            grid.innerHTML = products.map((product, index) => `
+                <div class="product-card" style="animation-delay: ${index * 0.1}s">
+                    <div class="product-image">
+                        ${product.image}
+                    </div>
+                    <div class="product-content">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-footer">
+                            <div class="product-price">${product.price}₽</div>
+                            <button class="add-to-cart" onclick="addToCart(${product.id}, '${category}')">
+                                В корзину
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function addToCart(id, category) {
+            const product = data[category].find(p => p.id === id);
+            if (product) {
+                cart.push(product);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+                showNotification('✓ Добавлено в корзину', 'success');
+            }
+        }
+        
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+        
+        function renderCart() {
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: var(--text-dim);">Корзина пуста</p>';
+                document.getElementById('cartTotalPrice').textContent = '0₽';
+                return;
+            }
+            
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div style="font-size: 2rem;">${item.image}</div>
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price}₽</div>
+                    </div>
+                    <button class="cart-item-remove" onclick="removeFromCart(${index})">Удалить</button>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cartTotalPrice').textContent = `${total}₽`;
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            renderCart();
+            showNotification('Товар удалён', 'success');
+        }
+        
+        async function checkout() {
+            if (!authToken) {
+                closeModal('cartModal');
+                openModal('loginModal');
+                showNotification('Войдите, чтобы оформить заказ', 'error');
+                return;
+            }
+            
+            if (cart.length === 0) {
+                showNotification('Корзина пуста', 'error');
+                return;
+            }
+            
+            const order = {
+                type: 'mixed',
+                items: cart.map(item => ({
+                    id: item.id,
+                    quantity: 1,
+                    price: item.price
+                })),
+                totalAmount: cart.reduce((sum, item) => sum + item.price, 0)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(order)
+                });
+                
+                if (response.ok) {
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartCount();
+                    closeModal('cartModal');
+                    showNotification('🎉 Заказ успешно оформлен!', 'success');
+                } else {
+                    throw new Error('Ошибка при оформлении заказа');
+                }
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        }
+        
+        // Cart button
+        document.getElementById('cartBtn').addEventListener('click', () => {
+            renderCart();
+            openModal('cartModal');
+        });
+        
+        // Category tabs
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentCategory = tab.dataset.category;
+                renderProducts(currentCategory);
+            });
+        });
+        
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const allProducts = [...data.restaurants, ...data.groceries, ...data.pharmacy];
+            const filtered = allProducts.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.description.toLowerCase().includes(query)
+            );
+            
+            if (query) {
+                const grid = document.getElementById('productsGrid');
+                grid.innerHTML = filtered.map((product, index) => `
+                    <div class="product-card" style="animation-delay: ${index * 0.1}s">
+                        <div class="product-image">${product.image}</div>
+                        <div class="product-content">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-description">${product.description}</div>
+                            <div class="product-footer">
+                                <div class="product-price">${product.price}₽</div>
+                                <button class="add-to-cart" onclick="addToCart(${product.id}, '${product.category}')">
+                                    В корзину
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                renderProducts(currentCategory);
+            }
+        });
+        
+        // AI
+        document.getElementById('aiTrigger').addEventListener('click', () => {
+            openModal('aiModal');
+        });
+        
+        async function sendAIMessage() {
+            const message = document.getElementById('aiInput').value.trim();
+            if (!message) return;
+            
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.textContent = message;
+            document.getElementById('aiChat').appendChild(userMsg);
+            document.getElementById('aiInput').value = '';
+            
+            const aiChat = document.getElementById('aiChat');
+            aiChat.scrollTop = aiChat.scrollHeight;
+            
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'message ai';
+            loadingMsg.textContent = 'Думаю...';
+            aiChat.appendChild(loadingMsg);
+            aiChat.scrollTop = aiChat.scrollHeight;
+            
+            try {
+                const response = await fetch(`${API_URL}/ai/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                
+                const data = await response.json();
+                loadingMsg.remove();
+                
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'message ai';
+                aiMsg.textContent = data.response;
+                aiChat.appendChild(aiMsg);
+                aiChat.scrollTop = aiChat.scrollHeight;
+            } catch (error) {
+                loadingMsg.textContent = 'Извините, произошла ошибка.';
+            }
+        }
+        
+        document.getElementById('aiSend').addEventListener('click', sendAIMessage);
+        document.getElementById('aiInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendAIMessage();
+        });
+        
+        // Modal functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        // Notifications
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 2rem;
+                background: ${type === 'success' ? 'var(--success)' : 'var(--danger)'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 12px;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+        
+        // Init
+        updateAuthUI();
+        updateCartCount();
+        renderProducts(currentCategory);
+    </script>
+</body>
+</html>
